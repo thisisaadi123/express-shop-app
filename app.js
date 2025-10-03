@@ -1,8 +1,9 @@
 const path = require('path');
 const express = require('express');
+const mongoose=require('mongoose');
 const errorController = require('./controllers/error');
-const mongoConnect=require('./util/database').mongoConnect;
-const User=require('./models/user');
+
+const User=require('./models/user'); 
 const app = express();
 
 app.set('view engine', 'ejs');
@@ -15,9 +16,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use((req, res, next) => {
-    User.findById("68deb3a2535a0861c2e09b82")
+    User.findById("68dfa67677fd466a9cbdeacd")
     .then(user => {
-      req.user = new User(user.name,user.email,user.cart,user._id);
+      req.user = user;
       next();
     })
     .catch(err => console.log(err));
@@ -27,7 +28,26 @@ app.use('/admin', adminRoutes);
 app.use(shopRoutes); 
 app.use(errorController.get404);
 
-mongoConnect(()=>{
-
-  app.listen(3000);
+mongoose.connect('mongodb+srv://aadi150906_db_user:7V4AdGkI3MOJKjrE@cluster0.6wt76dx.mongodb.net/shop?retryWrites=true&w=majority&appName=Cluster0').then(result=>{
+  User.findOne()
+  .then(user => {
+    if (!user) {
+      const user = new User({
+        name: 'Aadithya',
+        email: 'Aadithya@test.com',
+        cart: { items: [] }
+      });
+      return user.save(); 
+    }
+  })
+  .then(result => {
+    
+    app.listen(3000, () => {
+      
+      console.log("Listening on port 3000");
+    });
+  })
+  .catch(err => {
+    console.log(err);
+  });
 })
