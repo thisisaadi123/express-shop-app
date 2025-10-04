@@ -2,11 +2,11 @@ exports.getLogin = (req, res, next) => {
       res.render('auth/login', {
         path: '/login',
         pageTitle: 'Login',
-        isAuthenticated: req.cookies.isLoggedIn === 'true'
+        isAuthenticated: false
       });
 };
 
 exports.postLogin=(req,res,next)=>{
-  res.cookie('isLoggedIn', 'true', { httpOnly: true }); 
+  res.session.isLoggedIn=true;
   res.redirect('/');
 }

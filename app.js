@@ -3,11 +3,14 @@ const express = require('express');
 const mongoose=require('mongoose');
 
 const session=require('express-session');
+const MongoDBStore=require('connect-mongodb-session')(session);
 const errorController = require('./controllers/error');
 
 const User=require('./models/user'); 
 const app = express();
-
+const store=new MongoDBStore({
+  uri:'mongodb+srv://aadi150906_db_user:7V4AdGkI3MOJKjrE@cluster0.6wt76dx.mongodb.net/shop'
+})
 app.set('view engine', 'ejs');
 app.set('views', 'views');
 
@@ -16,7 +19,7 @@ const shopRoutes = require('./routes/shop');
 const authRoutes=require('./routes/auth');
 
 app.use(express.urlencoded({ extended: true }));
-app.use(session({secret:'my secret',resave:false,saveUninitialized:false}));
+app.use(session({secret:'my secret',resave:false,saveUninitialized:false,store:store}));
 
 app.use(express.static(path.join(__dirname, 'public')));
 
