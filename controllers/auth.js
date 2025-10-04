@@ -28,5 +28,4 @@ exports.postLogout=(req,res,next)=>{
     console.log(err);
     res.redirect('/');
   });
-  
 }
