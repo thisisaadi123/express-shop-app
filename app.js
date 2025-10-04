@@ -9,7 +9,8 @@ const errorController = require('./controllers/error');
 const User=require('./models/user'); 
 const app = express();
 const store=new MongoDBStore({
-  uri:'mongodb+srv://aadi150906_db_user:7V4AdGkI3MOJKjrE@cluster0.6wt76dx.mongodb.net/shop'
+  uri:'mongodb+srv://aadi150906_db_user:7V4AdGkI3MOJKjrE@cluster0.6wt76dx.mongodb.net/shop',
+  collection:'sessions'
 })
 app.set('view engine', 'ejs');
 app.set('views', 'views');
@@ -19,19 +20,8 @@ const shopRoutes = require('./routes/shop');
 const authRoutes=require('./routes/auth');
 
 app.use(express.urlencoded({ extended: true }));
-app.use(session({secret:'my secret',resave:false,saveUninitialized:false,store:store}));
-
 app.use(express.static(path.join(__dirname, 'public')));
-
-app.use((req, res, next) => {
-    User.findById("68dfa67677fd466a9cbdeacd")
-    .then(user => {
-      req.user = user;
-      next();
-    })
-    .catch(err => console.log(err));
-});
-
+app.use(session({secret:'my secret',resave:false,saveUninitialized:false,store:store}));
 app.use('/admin', adminRoutes);
 app.use(shopRoutes); 
 app.use(authRoutes);

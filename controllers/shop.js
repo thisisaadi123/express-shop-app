@@ -8,7 +8,7 @@ exports.getProducts = (req, res, next) => {
         prods: products,
         pageTitle: 'All Products',
         path: '/products',
-        isAuthenticated: req.cookies.isLoggedIn === 'true'
+        isAuthenticated: req.session.isLoggedIn === true
       });
     })
     .catch(err => {
@@ -24,7 +24,7 @@ exports.getProduct = (req, res, next) => {
         product: product,
         pageTitle: product.title,
         path: '/products',
-        isAuthenticated: req.cookies.isLoggedIn === 'true'
+        isAuthenticated: req.session.isLoggedIn === true
       });
     })
     .catch(err => console.log(err));
@@ -37,7 +37,7 @@ exports.getIndex = (req, res, next) => {
         prods: products,
         pageTitle: 'Shop',
         path: '/',
-        isAuthenticated: req.cookies.isLoggedIn === 'true'
+        isAuthenticated: req.session.isLoggedIn === true
       });
     })
     .catch(err => {
@@ -46,7 +46,7 @@ exports.getIndex = (req, res, next) => {
 };
 
 exports.getCart = (req, res, next) => {
-  req.user
+  req.session.user
     .populate('cart.items.productId') 
     .then(user => {
       const products = user.cart.items;
@@ -54,7 +54,7 @@ exports.getCart = (req, res, next) => {
         path: '/cart',
         pageTitle: 'Your Cart',
         products: products,
-        isAuthenticated: req.cookies.isLoggedIn === 'true'
+        isAuthenticated: req.session.isLoggedIn === true
       });
     })
     .catch(err => console.log(err));
@@ -63,7 +63,7 @@ exports.getCart = (req, res, next) => {
 exports.postCart = (req, res, next) => {
   const prodId = req.body.productId;
   Product.findById(prodId).then(product=>{
-    return req.user.addToCart(product);
+    return req.session.user.addToCart(product);
   }).then(result=>{
     console.log(result);
     res.redirect('/cart');
@@ -110,7 +110,7 @@ exports.getOrders = (req, res, next) => {
         path: '/orders',
         pageTitle: 'Your Orders',
         orders: orders,
-        isAuthenticated: req.cookies.isLoggedIn === 'true'
+        isAuthenticated: req.session.isLoggedIn === true
       });
     })
     .catch(err => console.log(err));
