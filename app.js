@@ -1,7 +1,7 @@
 const path = require('path');
 const express = require('express');
 const mongoose=require('mongoose');
-const cookieParser = require('cookie-parser')
+const cookieParser = require('cookie-parser');
 const errorController = require('./controllers/error');
 
 const User=require('./models/user'); 
