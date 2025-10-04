@@ -1,7 +1,8 @@
 const path = require('path');
 const express = require('express');
 const mongoose=require('mongoose');
-const cookieParser = require('cookie-parser');
+
+const session=require('express-session');
 const errorController = require('./controllers/error');
 
 const User=require('./models/user'); 
@@ -15,7 +16,8 @@ const shopRoutes = require('./routes/shop');
 const authRoutes=require('./routes/auth');
 
 app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
+app.use(session({secret:'my secret',resave:false,saveUninitialized:false}));
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use((req, res, next) => {
