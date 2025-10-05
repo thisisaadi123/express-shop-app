@@ -39,19 +39,7 @@ app.use(shopRoutes);
 app.use(authRoutes);
 app.use(errorController.get404);
 
-mongoose.connect('mongodb+srv://aadi150906_db_user:7V4AdGkI3MOJKjrE@cluster0.6wt76dx.mongodb.net/shop?retryWrites=true&w=majority&appName=Cluster0').then(result=>{
-  User.findOne()
-  .then(user => {
-    if (!user) {
-      const user = new User({
-        name: 'Aadithya',
-        email: 'Aadithya@test.com',
-        cart: { items: [] }
-      });
-      return user.save(); 
-    }
-  })
-  .then(result => {
+mongoose.connect('mongodb+srv://aadi150906_db_user:7V4AdGkI3MOJKjrE@cluster0.6wt76dx.mongodb.net/shop?retryWrites=true&w=majority&appName=Cluster0').then(result => {
     
     app.listen(3000, () => {
 
@@ -61,4 +49,3 @@ mongoose.connect('mongodb+srv://aadi150906_db_user:7V4AdGkI3MOJKjrE@cluster0.6wt
   .catch(err => {
     console.log(err);
   });
-})
