@@ -58,6 +58,7 @@ exports.getCart = (req, res, next) => {
 };
 
 exports.postCart = (req, res, next) => {
+  console.log('Submitted CSRF Token (in cart):', req.body.CSRFToken);
   const prodId = req.body.productId;
   Product.findById(prodId)
     .then(product => {

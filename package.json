@@ -18,7 +18,7 @@
     "body-parser": "^1.18.3",
     "connect-mongodb-session": "^5.0.0",
     "cookie-parser": "^1.4.7",
-    "csrf-sync": "^4.2.1",
+    "csrf": "^3.1.0",
     "csurf": "^1.11.0",
     "ejs": "^2.6.1",
     "express": "^4.16.3",
@@ -28,6 +28,7 @@
     "mongoose": "^8.19.0",
     "mysql2": "^1.6.1",
     "pug": "^2.0.3",
-    "sequelize": "^5.0.0-beta.11"
+    "sequelize": "^5.0.0-beta.11",
+    "tiny-csrf": "^1.1.6"
   }
 }
