@@ -41,7 +41,7 @@ exports.getEditProduct = (req, res, next) => {
         path: '/admin/edit-product',
         editing: editMode,
         product: product,
-        isAuthenticated: req.cookies.isLoggedIn === 'true'
+        isAuthenticated: req.session.isLoggedIn === 'true'
       });
     })
     .catch(err => console.log(err));
@@ -72,7 +72,7 @@ exports.getProducts = (req, res, next) => {
         prods: products,
         pageTitle: 'Admin Products',
         path: '/admin/products',
-        isAuthenticated: req.cookies.isLoggedIn === 'true'
+        isAuthenticated: req.session.isLoggedIn === 'true'
       });
     })
     .catch(err => console.log(err));
