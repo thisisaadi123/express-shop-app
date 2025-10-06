@@ -2,6 +2,7 @@ const bcrypt=require('bcryptjs');
 const User = require('../models/user');
 const nodemailer=require('nodemailer');
 const sgMail = require('@sendgrid/mail');
+sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 exports.getLogin = (req, res, next) => {
   let message=req.flash('error');
   if (message.length>0)
@@ -69,24 +70,55 @@ exports.postLogin = (req, res, next) => {
     .catch(err => console.log(err));
 };
 
-exports.postSignup = (req, res, next) => {
-  const email=req.body.email;
-  const password=req.body.password;
-  const confirmPassword=req.body.confirmPassword;
-  User.findOne({email:email}).then(userDoc=>{
-    if(userDoc)
-    { req.flash('error','Email Exists already,Please pick a different one');
+exports.postSignup = async (req, res, next) => {
+  const { email, password, confirmPassword } = req.body;
+
+  if (password !== confirmPassword) {
+    req.flash('error', 'Passwords do not match');
+    return res.redirect('/signup');
+  }
+
+  try {
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      req.flash('error', 'Email exists already, please pick a different one');
       return res.redirect('/signup');
     }
-    bcrypt.hash(password,12).then(hashedPassword=>{
-    const user=new User({email:email,password:hashedPassword,cart:{items:[]}});
-    return user.save();
-    }).then(result=>{
-    res.redirect('/login')})
-  }).catch(err=>{
-    console.log(err);
-  })
+
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const user = new User({
+      email,
+      password: hashedPassword,
+      cart: { items: [] }
+    });
+    await user.save();
+
+    const msg = {
+      to: email,
+      from: process.env.SENDGRID_FROM_EMAIL, // must be verified
+      subject: 'Sign-Up Succeeded',
+      text: 'Hello! Welcome to our shop :)',
+      html: '<h1>You Successfully Signed Up!</h1>'
+    };
+
+    try {
+      await sgMail.send(msg);
+      console.log('Sign-up email sent successfully');
+    } catch (emailError) {
+      console.error('SendGrid email failed:', emailError);
+      // Do NOT throw here, signup is already successful
+    }
+
+    return res.redirect('/login');
+  } catch (err) {
+    console.error('Signup process error:', err);
+    if (!res.headersSent) {
+      req.flash('error', 'Something went wrong. Please try again.');
+      return res.redirect('/signup');
+    }
+  }
 };
+
 
 exports.postLogout = (req, res, next) => {
   req.session.destroy(err => {
