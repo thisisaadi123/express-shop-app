@@ -2,6 +2,7 @@ const bcrypt=require('bcryptjs');
 const User = require('../models/user');
 const nodemailer=require('nodemailer');
 const sgMail = require('@sendgrid/mail');
+const crypto=require('crypto');
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 exports.getLogin = (req, res, next) => {
   let message=req.flash('error');
@@ -143,3 +144,61 @@ exports.getReset=(req,res,next)=>{
     errorMessage:message
   });
 }
+
+exports.postReset = async (req, res, next) =>
+{
+  try
+  {
+    const buffer = await crypto.randomBytesSync ? crypto.randomBytesSync(32) : await new Promise((resolve, reject) =>
+    {
+      crypto.randomBytes(32, (err, buf) =>
+      {
+        if (err) reject(err);
+        else resolve(buf);
+      });
+    });
+
+    const token = buffer.toString('hex');
+    const user = await User.findOne({ email: req.body.email });
+
+    if (!user)
+    {
+      req.flash('error', 'No account with that email found');
+      return res.redirect('/reset');
+    }
+
+    user.resetToken = token;
+    user.resetTokenExpiration = Date.now() + 3600000; // 1 hour
+    await user.save();
+
+    const msg = {
+      to: req.body.email,
+      from: process.env.SENDGRID_FROM_EMAIL,
+      subject: 'Password Reset',
+      text: 'Reset Your Password',
+      html: `
+        <p>You requested a password reset</p>
+        <p>Click this <a href="http://localhost:3000/reset/${token}">link</a> to set a new password</p>
+      `
+    };
+
+    try
+    {
+      await sgMail.send(msg);
+      console.log('Password Reset email sent successfully');
+      req.flash('success', 'Check your email for password reset link');
+    }
+    catch (emailError)
+    {
+      console.error('SendGrid email failed:', emailError);
+      req.flash('error', 'Failed to send reset email. Try again later.');
+    }
+
+    return res.redirect('/');
+  }
+  catch (err)
+  {
+    console.error(err);
+    res.redirect('/reset');
+  }
+};
