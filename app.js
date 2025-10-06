@@ -1,3 +1,4 @@
+require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
@@ -9,7 +10,7 @@ const flash=require('connect-flash');
 const errorController = require('./controllers/error');
 const User = require('./models/user'); 
 const store = new MongoDBStore({
-  uri: 'mongodb+srv://aadi150906_db_user:7V4AdGkI3MOJKjrE@cluster0.6wt76dx.mongodb.net/shop',
+  uri: process.env.MONGODB_URI,
   collection: 'sessions'
 });
 const app = express();
@@ -23,8 +24,8 @@ const authRoutes = require('./routes/auth');
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
-app.use(session({ secret: 'mysecret', resave: false, saveUninitialized: false, store: store }));
-app.use(cookieParser('mysecret'));
+app.use(session({ secret: process.env.SESSION_SECRET,, resave: false, saveUninitialized: false, store: store }));
+app.use(cookieParser(process.env.SESSION_SECRET,));
 app.use(flash());
 
 const tokens = new Tokens();
@@ -69,7 +70,7 @@ app.use(shopRoutes);
 app.use(authRoutes);
 app.use(errorController.get404);
 
-mongoose.connect('mongodb+srv://aadi150906_db_user:7V4AdGkI3MOJKjrE@cluster0.6wt76dx.mongodb.net/shop?retryWrites=true&w=majority')
+mongoose.connect(process.env.MONGODB_URI)
   .then(() => {
     app.listen(3000, () => console.log('Listening on port 3000'));
   })

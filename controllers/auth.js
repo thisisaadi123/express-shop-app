@@ -1,5 +1,7 @@
 const bcrypt=require('bcryptjs');
 const User = require('../models/user');
+const nodemailer=require('nodemailer');
+const sgMail = require('@sendgrid/mail');
 exports.getLogin = (req, res, next) => {
   let message=req.flash('error');
   if (message.length>0)
@@ -92,3 +94,20 @@ exports.postLogout = (req, res, next) => {
     res.redirect('/');
   });
 };
+
+exports.getReset=(req,res,next)=>{
+  let message=req.flash('error');
+  if (message.length>0)
+  {
+    message=message[0];
+  }
+  else
+  {
+    message=null;
+  }
+  res.render('auth/reset', {
+    path: '/reset',
+    pageTitle: 'Reset Password',
+    errorMessage:message
+  });
+}
