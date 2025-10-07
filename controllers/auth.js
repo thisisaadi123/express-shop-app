@@ -3,6 +3,7 @@ const User = require('../models/user');
 const nodemailer=require('nodemailer');
 const sgMail = require('@sendgrid/mail');
 const crypto=require('crypto');
+const exValidatorRes = require('express-validator').validationResult
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 exports.getLogin = (req, res, next) => {
   let message=req.flash('error');
@@ -73,7 +74,15 @@ exports.postLogin = (req, res, next) => {
 
 exports.postSignup = async (req, res, next) => {
   const { email, password, confirmPassword } = req.body;
-
+  const errors = exValidatorRes(req);
+  if (!errors.isEmpty()) {
+    console.log(errors.array())
+    return res.status(422).render("auth/signup", {
+      path: "/signup",
+      pageTitle: "Signup",
+      errorMessage: errors.array()[0].msg
+    });
+  }
   if (password !== confirmPassword) {
     req.flash('error', 'Passwords do not match');
     return res.redirect('/signup');
