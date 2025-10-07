@@ -245,6 +245,10 @@ exports.postNewPassword=(req,res,next)=>{
     },
     _id:userId
   }).then(user=>{
+     if (!user) {
+        req.flash('error', 'Invalid or expired token. Please reset again.');
+        return res.redirect('/reset');
+      }
     resetUser=user; //we need this to access the user in the next then block
     return bcrypt.hash(newPassword,12)
   }).then(hashedPassword=>{
